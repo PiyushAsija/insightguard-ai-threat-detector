@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 const STEPS = [
   { label: 'PARSING ACCESS LOGS', duration: 800 },
-  { label: 'CONNECTING TO CLAUDE AI', duration: 1200 },
+  { label: 'CONNECTING TO GROQ AI', duration: 1200 },
   { label: 'ANALYSING BEHAVIOUR PATTERNS', duration: 2000 },
   { label: 'MAPPING TO MITRE ATT&CK', duration: 1500 },
   { label: 'CALCULATING RISK SCORES', duration: 1000 },
