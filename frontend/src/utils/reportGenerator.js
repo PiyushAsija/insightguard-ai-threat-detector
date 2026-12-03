@@ -1,3 +1,13 @@
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
 export function downloadReport(data) {
   const scanTime = data.scan_timestamp
     ? new Date(data.scan_timestamp).toLocaleString()
@@ -9,28 +19,28 @@ export function downloadReport(data) {
     <div style="page-break-inside:avoid;margin-bottom:24px;border:1px solid #e0e0e0;border-left:4px solid ${sevColor[a.severity] || '#888'};border-radius:4px;padding:16px 20px;">
       <table style="width:100%;margin-bottom:12px">
         <tr>
-          <td style="font-family:monospace;font-size:15px;font-weight:bold;color:#111">${a.user}</td>
+          <td style="font-family:monospace;font-size:15px;font-weight:bold;color:#111">${escapeHtml(a.user)}</td>
           <td style="text-align:right">
-            <span style="background:${sevColor[a.severity]}22;color:${sevColor[a.severity]};border:1px solid ${sevColor[a.severity]}66;padding:3px 10px;border-radius:3px;font-family:monospace;font-size:11px;font-weight:bold">${a.severity}</span>
+            <span style="background:${sevColor[a.severity]}22;color:${sevColor[a.severity]};border:1px solid ${sevColor[a.severity]}66;padding:3px 10px;border-radius:3px;font-family:monospace;font-size:11px;font-weight:bold">${escapeHtml(a.severity)}</span>
           </td>
         </tr>
       </table>
-      <div style="font-size:16px;font-weight:600;color:#111;margin-bottom:8px">${a.behaviour}</div>
+      <div style="font-size:16px;font-weight:600;color:#111;margin-bottom:8px">${escapeHtml(a.behaviour)}</div>
       <div style="margin-bottom:10px">
         <span style="font-family:monospace;font-size:10px;color:#888">MITRE ATT&amp;CK: </span>
-        <span style="font-family:monospace;font-size:12px;color:#0066cc">${a.mitre_tactic} — ${a.mitre_technique}</span>
+        <span style="font-family:monospace;font-size:12px;color:#0066cc">${escapeHtml(a.mitre_tactic)} — ${escapeHtml(a.mitre_technique)}</span>
       </div>
-      <p style="font-size:13px;color:#333;line-height:1.7;border-left:2px solid #e0e0e0;padding-left:12px;margin-bottom:12px">${a.explanation}</p>
+      <p style="font-size:13px;color:#333;line-height:1.7;border-left:2px solid #e0e0e0;padding-left:12px;margin-bottom:12px">${escapeHtml(a.explanation)}</p>
       ${a.evidence && a.evidence.length > 0 ? `
         <div style="margin-bottom:12px">
           <div style="font-family:monospace;font-size:10px;color:#888;letter-spacing:0.1em;margin-bottom:6px">EVIDENCE</div>
-          ${a.evidence.map(e => `<div style="font-family:monospace;font-size:12px;background:#f5f5f5;padding:6px 10px;border-radius:3px;margin-bottom:4px;color:#333">${e}</div>`).join('')}
+          ${a.evidence.map(e => `<div style="font-family:monospace;font-size:12px;background:#f5f5f5;padding:6px 10px;border-radius:3px;margin-bottom:4px;color:#333">${escapeHtml(e)}</div>`).join('')}
         </div>
       ` : ''}
       ${a.recommendation ? `
         <div>
           <div style="font-family:monospace;font-size:10px;color:#888;letter-spacing:0.1em;margin-bottom:6px">RECOMMENDED ACTION</div>
-          <div style="font-size:13px;color:#006644;background:#e6f9f3;border:1px solid #99ddc8;border-radius:4px;padding:10px 14px">${a.recommendation}</div>
+          <div style="font-size:13px;color:#006644;background:#e6f9f3;border:1px solid #99ddc8;border-radius:4px;padding:10px 14px">${escapeHtml(a.recommendation)}</div>
         </div>
       ` : ''}
     </div>
@@ -43,7 +53,7 @@ export function downloadReport(data) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>InsightGuard Security Report — ${data.file_name}</title>
+<title>InsightGuard Security Report — ${escapeHtml(data.file_name)}</title>
 <style>
   body { font-family: Arial, sans-serif; max-width: 860px; margin: 0 auto; padding: 40px 30px; color: #222; background: #fff; }
   @media print { body { padding: 0; } }
@@ -70,16 +80,16 @@ export function downloadReport(data) {
     <div style="font-family:monospace;font-size:11px;color:#00d4aa;letter-spacing:0.15em;margin-bottom:8px">INSIGHTGUARD — AI INSIDER THREAT DETECTOR</div>
     <h1>Security Incident Report</h1>
     <div class="meta">
-      <div class="meta-item"><label>FILE ANALYZED</label><span>${data.file_name}</span></div>
+      <div class="meta-item"><label>FILE ANALYZED</label><span>${escapeHtml(data.file_name)}</span></div>
       <div class="meta-item"><label>SCAN TIME</label><span>${scanTime}</span></div>
       <div class="meta-item"><label>ROWS ANALYZED</label><span>${data.rows_analyzed}</span></div>
       <div class="meta-item"><label>FILE SIZE</label><span>${data.file_size_kb} KB</span></div>
-      <div class="meta-item"><label>OVERALL RISK</label><span style="color:${sevColor[data.risk_level] || '#888'};font-weight:bold">${data.risk_level}</span></div>
+      <div class="meta-item"><label>OVERALL RISK</label><span style="color:${sevColor[data.risk_level] || '#888'};font-weight:bold">${escapeHtml(data.risk_level)}</span></div>
     </div>
   </div>
 
   <h2>Executive Summary</h2>
-  <div class="summary-box">${data.summary}</div>
+  <div class="summary-box">${escapeHtml(data.summary)}</div>
 
   <h2>Statistical Overview</h2>
   <div class="stats">
@@ -90,13 +100,13 @@ export function downloadReport(data) {
     <div class="stat"><label>LOW</label><span style="color:#3b9eff">${countBySev('LOW')}</span></div>
     <div class="stat"><label>USERS AFFECTED</label><span>${usersAffected.length}</span></div>
   </div>
-  <p style="font-family:monospace;font-size:12px;color:#888;margin-bottom:24px">Affected users: ${usersAffected.join(', ')}</p>
+  <p style="font-family:monospace;font-size:12px;color:#888;margin-bottom:24px">Affected users: ${usersAffected.map(escapeHtml).join(', ')}</p>
 
   <h2>Detailed Findings (${data.anomalies.length})</h2>
   ${anomalyRows}
 
   <div class="footer">
-    Generated by InsightGuard v1.0 · Powered by Claude AI (Anthropic) · 
+    Generated by InsightGuard v1.0 · Powered by Groq AI (${escapeHtml(data.ai_model || 'openai/gpt-oss-120b')}) · 
     Security findings mapped to MITRE ATT&amp;CK Framework · 
     Report generated: ${new Date().toISOString()} · 
     This report should be reviewed by a qualified security professional.
