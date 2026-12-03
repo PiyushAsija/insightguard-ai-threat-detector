@@ -206,7 +206,7 @@ app.get("/test-api", async (req, res) => {
       response_format: { type: "json_object" },
       max_completion_tokens: 512,
       reasoning_effort: "low",
-      reasoning_format: "hidden",
+      include_reasoning: false,
     });
     const text = completion.choices[0].message.content;
     res.json({ success: true, groq_response: text });
@@ -295,7 +295,7 @@ app.post(
         temperature: 0.2,
         max_completion_tokens: 8192,
         reasoning_effort: "low",
-        reasoning_format: "hidden",
+        include_reasoning: false,
         response_format: { type: "json_object" },
         messages: [
           {
