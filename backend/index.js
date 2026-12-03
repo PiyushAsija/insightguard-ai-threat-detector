@@ -429,7 +429,7 @@ app.listen(PORT, () => {
   ╔══════════════════════════════════════════════════════╗
   ║   InsightGuard API — Running on port ${PORT}           ║
   ║   AI Model: ${GROQ_MODEL}                         ║
-  ║   Free limits: 30 req/min · 14,400 req/day           ║
+  ║   Usage limits depend on your Groq account and model ║
   ║   API Key: ${keyOk ? "✅ Configured" : "❌ MISSING — add GROQ_API_KEY to .env"}  ║
   ╚══════════════════════════════════════════════════════╝
 
