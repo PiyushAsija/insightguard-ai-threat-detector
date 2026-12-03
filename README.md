@@ -2,7 +2,7 @@
 
 > AI-powered user access log analysis that detects insider threats, maps findings to MITRE ATT&CK, and generates professional incident reports.
 
-![Tech Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20Llama%203.3-00d4aa)
+![Tech Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20Groq%20GPT--OSS-00d4aa)
 ![OWASP Tested](https://img.shields.io/badge/Security-OWASP%20Top%2010%20Tested-ff4040)
 ![MITRE ATT&CK](https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-3b9eff)
 ![Free](https://img.shields.io/badge/Cost-100%25%20Free-00d4aa)
@@ -31,7 +31,7 @@ InsightGuard solves this: upload your user access logs as a CSV and get AI-power
 |-------|-----------|-----|
 | Frontend | React + Vite | Fast, component-based UI with no page reloads |
 | Backend | Node.js + Express | Lightweight REST API with security middleware |
-| AI Engine | Llama 3.3 70B via Groq API | Free tier, 14,400 requests/day, extremely fast inference |
+| AI Engine | Groq Chat Completions API (`openai/gpt-oss-120b` by default) | Model is configurable with `GROQ_MODEL`; usage limits depend on the Groq account and model |
 | File Parsing | PapaParse | Reliable in-memory CSV parsing — file never touches disk |
 | Security | Helmet + express-rate-limit | OWASP-aligned HTTP headers and rate limiting |
 | Deployment | Vercel (frontend) + Render (backend) | Free tier with CI/CD pipeline |
@@ -77,7 +77,7 @@ insightguard/
 cd insightguard/backend
 npm install
 cp .env.example .env
-# Open .env and paste your GROQ_API_KEY
+# Set GROQ_API_KEY and optionally GROQ_MODEL in backend/.env
 node index.js
 ```
 
@@ -99,6 +99,14 @@ Upload the included `sample-logs.csv` which contains 4 users with realistic thre
 - **david_singh** — accessing HR records and API credentials outside his role
 
 ---
+
+
+
+### Groq model configuration
+
+The backend reads the Groq credential from `GROQ_API_KEY`. The model ID is selected with `GROQ_MODEL`; if unset, the backend defaults to `openai/gpt-oss-120b`. Configure these values only on the backend host, never in a `VITE_*` frontend variable. Groq shut down `llama-3.3-70b-versatile` on August 16, 2026. See [Groq's model deprecation history](https://console.groq.com/docs/deprecations).
+
+The origin allowlist and CORS checks are abuse-reduction controls, not user authentication. A non-browser client can forge an `Origin` header; add real authentication and authorization before treating this as a multi-user production service.
 
 ## CSV Format
 
@@ -240,7 +248,7 @@ Tested on a real Windows 10 machine — actual findings:
                                                   ▼
                                          ┌─────────────────┐
                                          │  Groq API        │
-                                         │  Llama 3.3 70B   │
+                                         │  GPT-OSS 120B   │
                                          │  (Free Tier)     │
                                          └─────────────────┘
 ```
@@ -511,7 +519,7 @@ Confirmed `package-lock.json` is NOT in `.gitignore` — dependency lock files a
 - Uploaded valid CSV — verified request logged with timestamp, IP, method, status, response time
 - Uploaded invalid `.txt` file — verified rejection logged with reason
 - Triggered rate limit via Burp Suite — verified 429 responses recorded
-- Confirmed persistent log file at `backend/logs/access.log`
+- Confirmed the backend appends request records to `backend/logs/access.log` during the test run
 
 **Evidence**
 
@@ -523,7 +531,7 @@ Confirmed `package-lock.json` is NOT in `.gitignore` — dependency lock files a
 - Morgan middleware provides structured request logging to both console and file
 - All requests logged: timestamp, source IP, method, endpoint, status code, response time
 - Security events (rate limits, invalid files, auth failures) logged with reason
-- Logs written to persistent rotating `access.log` file
+- Request logs are appended to `backend/logs/access.log`; this implementation does not rotate logs, and host persistence depends on the deployment platform
 - Client-side validation prevents invalid uploads before reaching backend
 
 **Status:** ✅ PASS
@@ -580,7 +588,7 @@ file:///etc/passwd
 | A09 — Security Logging & Monitoring | ✅ PASS |
 | A10 — Server-Side Request Forgery | ✅ PASS |
 
-**Security Score: 10 / 10 Tests Passed ✅**
+**Historical project test note:** the original project test log records all ten checks as passed at the time of testing. These results are not a fresh independent audit; repeat the test cases against the final deployed build before evaluation.
 
 ---
 
@@ -621,4 +629,4 @@ InsightGuard is a security awareness tool. All AI-generated findings should be r
 
 ---
 
-*Llama 3.3 70B inference by Groq · MITRE ATT&CK® is a registered trademark of The MITRE Corporation*
+*Groq-hosted GPT-OSS inference · MITRE ATT&CK® is a registered trademark of The MITRE Corporation*
