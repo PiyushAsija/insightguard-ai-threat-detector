@@ -92,9 +92,10 @@ const upload = multer({
 
 // ─── Groq Client ──────────────────────────────────────────────────────────────
 // Groq is FREE — 30 requests/min, 14,400/day — no credit card needed
-// Model: llama-3.3-70b-versatile — excellent for structured security analysis
+// Model: openai/gpt-oss-120b — excellent for structured security analysis
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 // ─── API Key Auth Middleware ──────────────────────────────────────────────────
 // Add this AFTER the groq client line and BEFORE your routes
@@ -149,7 +150,7 @@ app.get("/health", (req, res) => {
   res.json({
     status: "ok",
     service: "InsightGuard API",
-    ai: "Llama 3.3 70B via Groq (FREE)",
+    ai: `Groq (${GROQ_MODEL})`,
     api_key_configured: keySet,
   });
 });
@@ -168,7 +169,7 @@ app.get("/test-api", async (req, res) => {
 
   try {
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
       messages: [
         {
           role: "user",
@@ -262,7 +263,7 @@ app.post(
     // 4. Send to Groq (Llama 3.3 70B)
     try {
       const completion = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         temperature: 0.2,
         max_tokens: 4096,
         response_format: { type: "json_object" }, // Forces valid JSON — no parsing issues
@@ -400,7 +401,7 @@ app.listen(PORT, () => {
   console.log(`
   ╔══════════════════════════════════════════════════════╗
   ║   InsightGuard API — Running on port ${PORT}           ║
-  ║   AI: Llama 3.3 70B via Groq (100% FREE)             ║
+  ║   AI: Groq model configured by GROQ_MODEL             ║
   ║   Free limits: 30 req/min · 14,400 req/day           ║
   ║   API Key: ${keyOk ? "✅ Configured" : "❌ MISSING — add GROQ_API_KEY to .env"}  ║
   ╚══════════════════════════════════════════════════════╝
