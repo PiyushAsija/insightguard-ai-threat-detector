@@ -86,22 +86,16 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     const extOk = /\.csv$/i.test(file.originalname);
-    const mimeOk = [
-      "text/csv",
-      "application/vnd.ms-excel",
-      "text/plain",
-    ].includes(file.mimetype);
     if (extOk) cb(null, true);
     else cb(new Error("INVALID_FILE_TYPE"), false);
   },
 });
 
 // ─── Groq Client ──────────────────────────────────────────────────────────────
-// Groq is FREE — 30 requests/min, 14,400/day — no credit card needed
-// Model: openai/gpt-oss-120b — excellent for structured security analysis
+// Model defaults to GPT-OSS 120B; override with GROQ_MODEL if needed.
+// Groq usage limits depend on the account tier and selected model.
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 // ─── API Key Auth Middleware ──────────────────────────────────────────────────
@@ -174,17 +168,6 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/test-api", async (req, res) => {
-  if (
-    !process.env.GROQ_API_KEY ||
-    process.env.GROQ_API_KEY === "your-groq-api-key-here"
-  ) {
-    return res.status(500).json({
-      success: false,
-      error: "GROQ_API_KEY is not set in your .env file",
-      fix: "1. Go to console.groq.com  2. Sign up free  3. Create API key  4. Paste in backend/.env",
-    });
-  }
-
   if (!process.env.GROQ_API_KEY || process.env.GROQ_API_KEY === "your-groq-api-key-here") {
     return res.status(503).json({
       success: false,
@@ -294,7 +277,7 @@ app.post(
         model: GROQ_MODEL,
         temperature: 0.2,
         max_completion_tokens: 8192,
-        reasoning_effort: "low",
+      reasoning_effort: "low",
         include_reasoning: false,
         response_format: { type: "json_object" },
         messages: [
@@ -394,7 +377,7 @@ Return a JSON object with this exact structure:
       ) {
         return res.status(429).json({
           error:
-            "Rate limit hit. Groq free tier allows 30 requests/min. Wait a moment and retry.",
+            "Rate limit hit. Groq reported a rate limit. Check your account limits and retry after the reset window.",
           code: "RATE_LIMITED",
         });
       }
